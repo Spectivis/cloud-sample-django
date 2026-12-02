@@ -25,11 +25,12 @@ You need Python 3.14 and uv. Without `DATABASE_URL` the app uses SQLite.
 
 ```
 uv sync
+export DJANGO_DEBUG=true
 uv run python manage.py migrate
 uv run python manage.py runserver
 ```
 
-To use MySQL, MariaDB or PostgreSQL, set `DATABASE_URL` first, for example `mysql://root:root@localhost:3306/guestbook` or `postgres://postgres:postgres@localhost:5432/guestbook`. To serve like production, run `uv run python manage.py collectstatic --noinput` and then `uv run gunicorn --bind 0.0.0.0:8000 config.wsgi:application`.
+To use MySQL, MariaDB or PostgreSQL, set `DATABASE_URL` first, for example `mysql://root:root@localhost:3306/guestbook` or `postgres://postgres:postgres@localhost:5432/guestbook`. To serve like production, unset `DJANGO_DEBUG`, run `uv run python manage.py collectstatic --noinput` and then `uv run gunicorn --bind 0.0.0.0:8000 config.wsgi:application`.
 
 ## Test it
 
