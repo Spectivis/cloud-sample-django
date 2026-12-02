@@ -1,36 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-framework="django">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spectivis Cloud sample: Django</title>
-<style>
-body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#1a1a19}
-form{display:grid;gap:.5rem;margin:1rem 0}
-input,textarea{font:inherit;padding:.4rem;border:1px solid #ccc;border-radius:.3rem}
-button{font:inherit;padding:.4rem 1rem;cursor:pointer}
-ul{list-style:none;padding:0}
-li{border-top:1px solid #e7e6e2;padding:.6rem 0}
-small{color:#6b6b66}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spectivis Cloud sample: Django</title>
+    <link rel="stylesheet" href="{% static 'starter.css' %}">
 </head>
 <body>
-<h1>Guestbook</h1>
-<p>A small Django guestbook on Spectivis Cloud. Entries are rows in the database.</p>
-<form method="post" action="{% url 'add-entry' %}">
-{% csrf_token %}
-<input name="name" required maxlength="80" placeholder="Your name">
-<textarea name="message" required maxlength="500" placeholder="Your message"></textarea>
-<button type="submit">Add entry</button>
-</form>
-{% if entries %}
-<ul>
-{% for entry in entries %}
-<li><strong>{{ entry.name }}</strong> <small>{{ entry.created_at|date:"M j, H:i" }} UTC</small><br>{{ entry.message }}</li>
-{% endfor %}
-</ul>
-{% else %}
-<p>No entries yet.</p>
-{% endif %}
+<div class="page">
+    <header class="top">
+        <span class="host">{{ request.get_host }}</span>
+        <nav>
+            <a href="#guestbook">Guestbook</a>
+            <a class="outline" href="https://spectivis.com">Spectivis Cloud</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <div class="welcome-copy">
+                <h1>Your starter Django app</h1>
+                <p class="intro">Hosted on Spectivis Cloud. This guestbook uses the parts of the platform Django has by default. Edit <code>templates/<wbr>guestbook/<wbr>home.html</code>, push, and the new version goes live.</p>
+
+                <ul class="services">
+                    <li>
+                        <span class="name">Database</span>
+                        <span class="detail"><span class="state ok">Connected</span> &middot; {{ entries|length }} {{ entries|length|pluralize:"entry,entries" }} shown</span>
+                    </li>
+                    <li>
+                        <span class="name">Static files</span>
+                        <span class="detail">WhiteNoise serves this page's CSS and fonts from the app.</span>
+                    </li>
+                    <li>
+                        <span class="name">Health check</span>
+                        <span class="detail"><code>/up</code> answers without touching the database.</span>
+                    </li>
+                </ul>
+
+                <div class="actions">
+                    <a class="button" href="#guestbook">Sign the guestbook</a>
+                    <a class="button quiet" href="https://spectivis.com">Open Spectivis Cloud</a>
+                </div>
+            </div>
+
+            <div class="panel" aria-hidden="true">
+                <dl class="panel-meta">
+                    <div><dt>Framework</dt><dd>Django {{ django_version }}</dd></div>
+                    <div><dt>Runtime</dt><dd>Python {{ python_version }}</dd></div>
+                </dl>
+                <div class="panel-word">Django</div>
+            </div>
+        </section>
+
+        <section class="guestbook" id="guestbook">
+            <div>
+                <h2>Sign the guestbook</h2>
+                <p class="sub">Entries are stored in the database.</p>
+                <form class="form" method="post" action="{% url 'add-entry' %}">
+                    {% csrf_token %}
+                    <label class="field">Name <input name="name" value="{{ form.name }}" required maxlength="80" autocomplete="name"></label>
+                    <label class="field">Message <textarea name="message" required maxlength="500">{{ form.message }}</textarea></label>
+                    {% for error in errors %}
+                        <p class="error">{{ error }}</p>
+                    {% endfor %}
+                    <button class="button" type="submit">Add entry</button>
+                </form>
+            </div>
+
+            <div>
+                <h2>Entries</h2>
+                <p class="sub">Newest first.</p>
+                {% if entries %}
+                    <ul class="entries">
+                        {% for entry in entries %}
+                            <li>
+                                <div class="who"><strong>{{ entry.name }}</strong><span class="when">{{ entry.created_at|date:"M j, H:i" }} UTC</span></div>
+                                <p>{{ entry.message }}</p>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty">No entries yet.</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <span>Django {{ django_version }} on Python {{ python_version }}</span>
+        <a href="https://spectivis.com">spectivis.com</a>
+    </footer>
+</div>
 </body>
 </html>

@@ -1,38 +1,35 @@
 # Spectivis Cloud sample: Django
 
-A small Django guestbook that shows the parts of an app Spectivis Cloud runs for you.
+A small Django 6 guestbook that shows the parts of an app Spectivis Cloud runs for you.
 
 | Part | How the page shows it |
 |---|---|
 | Database | Entries are rows in the database, created by `python manage.py migrate`. The app reads `DATABASE_URL`: `mysql://` uses the pure-Python PyMySQL driver and `postgres://` uses `psycopg`. |
-| Static files | WhiteNoise serves the collected static files, so no extra web server is needed. |
+| Static files | WhiteNoise serves the collected CSS and fonts, so no extra web server is needed. |
 | Proxy headers | `SECURE_PROXY_SSL_HEADER` tells Django that HTTPS ends at the edge, which sends `X-Forwarded-Proto`. |
 | Health check | `GET /up` returns 200 without touching the database. |
 
-There is no Redis. The page is a plain Django template with one small CSS block.
+This sample has no queue, scheduler, file uploads or broadcasting. Cloud's Django preset starts a Celery worker only when Valkey is attached, and has no scheduler process, no persistent folder and no Reverb. Rather than add infrastructure the platform does not give a Django app by default, the page shows the database only.
 
 ## Deploy it on Spectivis Cloud
 
 1. In Spectivis Cloud, choose New app, then "Deploy a sample", then Django.
-2. Leave the Django preset on. It sets the release command to `python manage.py migrate` and starts the app with gunicorn on `0.0.0.0:$PORT`.
+2. Leave the Django preset on. It sets the release command to `python manage.py migrate`, starts gunicorn on `0.0.0.0:$PORT` and runs `collectstatic` during the build.
 3. Open the app. Add an entry and it appears at the top of the list.
 
-Set `DJANGO_SECRET_KEY` to a long random value, `DJANGO_ALLOWED_HOSTS` to your app's host, and `DJANGO_CSRF_TRUSTED_ORIGINS` to `https://` plus your app's host.
+Cloud sets `DJANGO_SECRET_KEY`, `DATABASE_URL`, and `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` for every domain the app answers on. `config/settings.py` reads them.
 
 ## Run it locally
 
-You need Python 3.14, uv, and a MySQL or Postgres database.
+You need Python 3.14 and uv. Without `DATABASE_URL` the app uses SQLite.
 
 ```
 uv sync
-export DJANGO_SECRET_KEY=local-dev-only
-export DATABASE_URL='mysql://root:root@localhost:3306/guestbook'
-# or: export DATABASE_URL='postgres://postgres:postgres@localhost:5432/guestbook'
 uv run python manage.py migrate
 uv run python manage.py runserver
 ```
 
-To serve like production, run `uv run gunicorn --bind 0.0.0.0:8000 config.wsgi:application`.
+To use MySQL, MariaDB or PostgreSQL, set `DATABASE_URL` first, for example `mysql://root:root@localhost:3306/guestbook` or `postgres://postgres:postgres@localhost:5432/guestbook`. To serve like production, run `uv run python manage.py collectstatic --noinput` and then `uv run gunicorn --bind 0.0.0.0:8000 config.wsgi:application`.
 
 ## Test it
 
@@ -44,4 +41,4 @@ The tests use SQLite, so they need no database server.
 
 ## Build check
 
-`railpack plan .` with Railpack 0.43.0 detects the Python provider with uv. The build syncs dependencies and the platform preset adds `DJANGO_SECRET_KEY=dummy python manage.py collectstatic --noinput` before it. The start command serves gunicorn on `0.0.0.0:$PORT` and the release command is `python manage.py migrate`.
+`railpack plan .` with Railpack 0.43.0 detects the Python provider with uv, on Python 3.14. It runs `uv sync --locked --no-dev` and starts `python manage.py migrate && gunicorn --bind 0.0.0.0:${PORT:-8000} config.wsgi:application`. Cloud removes the `migrate &&` part, since the release command runs it, and adds `collectstatic --noinput` to the build with a throwaway secret key.
