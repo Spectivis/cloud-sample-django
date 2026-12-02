@@ -1,0 +1,27 @@
+[project]
+name = "cloud-sample-django"
+version = "1.0.0"
+description = "Spectivis Cloud sample: a small Django guestbook"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.0",
+    "gunicorn>=24.0",
+    "whitenoise>=6.0",
+    "dj-database-url>=3.0",
+    "pymysql>=1.1",
+    "psycopg[binary]>=3.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-django>=4.0",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+testpaths = ["tests"]
+filterwarnings = ["ignore:No directory at:UserWarning"]
+
+[tool.uv]
+package = false
