@@ -1,0 +1,32 @@
+# Django's system checks and the pytest suite on every pull request and push
+# to main. Tests use SQLite, the fallback when DATABASE_URL is unset. A public
+# repository: GitHub's hosted runners cost nothing here, and it cannot call
+# the shared workflows in the private Spectivis/platform.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["**/*.md"]
+
+# A new push to a pull request cancels its older run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked python manage.py check
+      - run: uv run --locked pytest
